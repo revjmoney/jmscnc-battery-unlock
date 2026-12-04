@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JMS CNC Battery Unlock: web flasher</title>
+<script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
+<style>
+:root{--amber:#ffb000;--dim:#a87400;--bg:#0b0700;--panel:#140e02;--red:#ff4a3a}
+body{font-family:ui-monospace,Consolas,"Courier New",monospace;background:var(--bg);color:var(--amber);margin:0 auto;padding:24px 16px;max-width:860px;line-height:1.5;text-shadow:0 0 6px rgba(255,176,0,.3)}
+a{color:var(--amber)}
+.brand{letter-spacing:.3em;color:var(--dim);font-size:.85em}
+h1{margin:4px 0;letter-spacing:.06em}
+h2{border-bottom:1px solid #3a2a08;padding-bottom:4px;margin-top:32px}
+.sub{color:var(--dim)}
+.box{border:1px solid var(--amber);background:var(--panel);padding:16px;margin:16px 0}
+.warn{border-color:var(--red);color:var(--red)}
+esp-web-install-button button[slot=activate]{font-family:inherit;font-size:1.2em;padding:14px 26px;border:1px solid var(--amber);background:#2a1a00;color:var(--amber);cursor:pointer;letter-spacing:.1em}
+.shots{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.shots img{width:260px;border:1px solid #3a2a08}
+.coffee{text-align:center;margin:24px 0}
+footer{margin-top:40px;color:var(--dim);font-size:.8em;border-top:1px solid #3a2a08;padding-top:10px}
+code{color:#ffd060}
+</style></head><body>
+<div class="brand">JMS CNC</div>
+<h1>BATTERY UNLOCK</h1>
+<div class="sub">for Makita 18V LXT packs &middot; ESP32 web flasher</div>
+
+<div class="coffee"><a href="https://buymeacoffee.com/revjmoney"><img src="img/buy-me-a-coffee.svg" alt="Buy me a coffee" width="300"></a></div>
+
+<div class="box warn">This drives lithium batteries that can catch fire. The firmware refuses packs with a low,
+unbalanced or hot cell, but it has not yet been tested on real batteries. After any unlock, do the first charge on
+the Makita charger, outdoors or on a non-flammable surface, and stay with it. Provided AS IS, no warranty, at
+your own risk.</div>
+
+<h2>1. Install</h2>
+<div class="box">
+<p>Use <b>Chrome or Edge on a computer</b>. Plug in an ESP32 DevKit (38-pin WROOM-32) with a data USB cable,
+then press Install and pick its port. If it will not connect, hold the board's <b>BOOT</b> button while it starts.</p>
+<esp-web-install-button manifest="manifest.json">
+  <button slot="activate">INSTALL FIRMWARE</button>
+  <span slot="unsupported">This browser cannot flash. Open this page in Chrome or Edge on a computer.</span>
+  <span slot="not-allowed">Flashing needs a secure (https) page.</span>
+</esp-web-install-button>
+<p class="sub" id="ver"></p>
+</div>
+
+<h2>2. Wire it</h2>
+<p>GPIO 26 to the pack's OneWire pad, GPIO 27 to its Enable pad, each with a 4.7 k&Omega; pull-up to
+<b>3.3 V (never 5 V)</b>. GND to the pack's minus. Power from USB, or a buck converter set to 5.0 V.</p>
+<img src="img/schematic.svg" alt="Schematic" style="width:100%;border:1px solid #3a2a08">
+<p>Full parts list with part numbers and Amazon searches:
+<a href="https://github.com/revjmoney/jmscnc-battery-unlock#parts-bom">BOM on GitHub</a>.</p>
+
+<h2>3. Use</h2>
+<p>Join the open Wi-Fi network <code>JMSCNC-Unlock</code> from a phone. The control page pops up
+(or browse to <code>http://192.168.4.1/</code>). Press READ BATTERY; UNLOCK only works when the pack passes.
+<a href="demo/">Try the page with fake data.</a></p>
+<div class="shots">
+  <img src="img/screen-pass.png" alt="Pass">
+  <img src="img/screen-refused.png" alt="Refused">
+  <img src="img/screen-unlocked.png" alt="Unlocked">
+</div>
+
+<div class="coffee"><a href="https://buymeacoffee.com/revjmoney"><img src="img/buy-me-a-coffee.svg" alt="Buy me a coffee" width="300"></a></div>
+
+<footer>
+<a href="https://github.com/revjmoney/jmscnc-battery-unlock">Source on GitHub</a> (GPL-3.0) &middot;
+<a href="https://jmscnc.com">jmscnc.com</a> &middot;
+<a href="https://buymeacoffee.com/revjmoney">buy me a coffee</a><br>
+Protocol learned from <a href="https://github.com/mnh-jansson/open-battery-information">Open Battery Information</a>.
+Flasher: <a href="https://esphome.github.io/esp-web-tools/">ESP Web Tools</a>.<br>
+Not affiliated with or endorsed by Makita. Makita and LXT are trademarks of Makita Corporation.
+</footer>
+<script>
+fetch('manifest.json').then(r=>r.json()).then(m=>{document.getElementById('ver').textContent='Firmware version: '+m.version;}).catch(()=>{});
+</script>
+</body></html>

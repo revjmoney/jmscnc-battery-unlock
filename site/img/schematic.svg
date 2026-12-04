@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="600" viewBox="0 0 900 600" font-family="Consolas, 'Courier New', monospace">
+  <title>JMS CNC Battery Unlock: schematic</title>
+  <rect width="900" height="600" fill="#0b0700"/>
+  <style>
+    .w{stroke:#ffb000;stroke-width:2.5;fill:none}
+    .box{stroke:#ffb000;stroke-width:2;fill:#140e02}
+    .t{fill:#ffb000;font-size:15px}
+    .s{fill:#a87400;font-size:13px}
+    .h{fill:#ffb000;font-size:20px;font-weight:bold;letter-spacing:2px}
+    .r{fill:#ff4a3a;font-size:13px}
+    .dot{fill:#ffb000}
+  </style>
+
+  <text x="40" y="34" class="h">JMS CNC BATTERY UNLOCK: SCHEMATIC</text>
+
+  <!-- ESP32 -->
+  <rect x="40" y="70" width="200" height="310" class="box"/>
+  <text x="58" y="98" class="t">U1 ESP32 DevKitC</text>
+  <text x="58" y="116" class="s">38-pin WROOM-32</text>
+  <text x="58" y="134" class="s">on screw terminal</text>
+  <text x="58" y="150" class="s">breakout (J1)</text>
+  <text x="190" y="115" class="t">3V3</text>
+  <text x="166" y="185" class="t">GPIO27</text>
+  <text x="166" y="255" class="t">GPIO26</text>
+  <text x="196" y="315" class="t">GND</text>
+  <text x="178" y="355" class="t">5V/VIN</text>
+
+  <!-- Battery -->
+  <rect x="660" y="70" width="200" height="310" class="box"/>
+  <text x="672" y="345" class="t">BATTERY PACK</text>
+  <text x="672" y="362" class="s">Makita 18V LXT</text>
+  <text x="672" y="376" class="s">(pads under the shoe)</text>
+  <text x="672" y="115" class="t">VBAT+</text>
+  <text x="672" y="185" class="t">Enable</text>
+  <text x="672" y="255" class="t">OneWire (data)</text>
+  <text x="672" y="315" class="t">VBAT-</text>
+
+  <!-- 3V3 rail -->
+  <path class="w" d="M240 110 H460"/>
+  <circle cx="380" cy="110" r="4" class="dot"/>
+
+  <!-- R2 enable pull-up -->
+  <path class="w" d="M380 110 V125 M380 165 V180"/>
+  <rect x="372" y="125" width="16" height="40" class="box"/>
+  <text x="330" y="150" class="t">R2</text>
+  <text x="394" y="150" class="s">4.7k</text>
+  <circle cx="380" cy="180" r="4" class="dot"/>
+
+  <!-- R1 data pull-up -->
+  <path class="w" d="M460 110 V195 M460 235 V250"/>
+  <rect x="452" y="195" width="16" height="40" class="box"/>
+  <text x="474" y="212" class="t">R1</text>
+  <text x="474" y="228" class="s">4.7k</text>
+  <circle cx="460" cy="250" r="4" class="dot"/>
+
+  <!-- Enable line, with a hop over R1's lead -->
+  <path class="w" d="M240 180 H452 A8 8 0 0 1 468 180 H660"/>
+  <text x="520" y="172" class="s">P2 pogo</text>
+  <!-- Data line -->
+  <path class="w" d="M240 250 H660"/>
+  <text x="520" y="242" class="s">P1 pogo</text>
+  <!-- Ground -->
+  <path class="w" d="M240 310 H660"/>
+  <text x="520" y="302" class="s">P3 pogo</text>
+  <circle cx="620" cy="310" r="4" class="dot"/>
+  <circle cx="285" cy="310" r="4" class="dot"/>
+
+  <!-- Buck converter (optional) -->
+  <rect x="300" y="420" width="260" height="80" class="box" stroke-dasharray="6 4"/>
+  <text x="350" y="448" class="t">U2 LM2596 buck</text>
+  <text x="350" y="466" class="s">OPTIONAL, set to 5.0 V</text>
+  <text x="350" y="484" class="s">before connecting U1</text>
+  <text x="526" y="440" class="s">IN+</text>
+  <text x="526" y="494" class="s">IN-</text>
+  <text x="306" y="440" class="s">OUT-</text>
+  <text x="306" y="494" class="s">OUT+</text>
+
+  <!-- VBAT+ to IN+ -->
+  <path class="w" d="M660 110 H600 V435 H560"/>
+  <!-- VBAT- to IN- -->
+  <path class="w" d="M620 310 V485 H560"/>
+  <!-- OUT- to GND -->
+  <path class="w" d="M300 435 H285 V310"/>
+  <!-- OUT+ to 5V/VIN -->
+  <path class="w" d="M300 485 H260 V350 H240"/>
+
+  <!-- Notes -->
+  <text x="40" y="540" class="r">R1 and R2 go to 3.3 V ONLY. 5 V destroys the ESP32 pins.</text>
+  <text x="40" y="560" class="s">Without U2, power U1 from USB. A full pack is about 21 V: never wire it straight to the ESP32.</text>
+  <text x="40" y="580" class="s">Pad positions vary by pack model; check which pads are Enable and OneWire before wiring.</text>
+</svg>

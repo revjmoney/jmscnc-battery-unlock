@@ -1,0 +1,85 @@
+name: Build firmware and web flasher
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: PC tests (parsing and safety rules)
+        run: |
+          g++ -std=c++17 -Wall -Isrc test/host_test.cpp src/pack.cpp -o host_test
+          ./host_test
+
+      - name: Build firmware
+        run: |
+          pip install platformio
+          pio run
+
+      - name: Merge into one image and write the flasher manifest
+        run: |
+          B=.pio/build/esp32dev
+          BOOT_APP0=$(find ~/.platformio/packages/framework-arduinoespressif32 -name boot_app0.bin | head -1)
+          VERSION="${GITHUB_REF_NAME#v}"
+          [ "$GITHUB_REF_TYPE" = "tag" ] || VERSION="dev-${GITHUB_SHA::7}"
+          mkdir -p _site/firmware
+          cp -r site/* _site/
+          python tools/make_demo.py
+          cp site/demo/index.html _site/demo/index.html
+          python ~/.platformio/packages/tool-esptoolpy/esptool.py --chip esp32 merge_bin \
+            -o _site/firmware/jmscnc-battery-unlock.bin \
+            --flash_mode dio --flash_freq 40m --flash_size 4MB \
+            0x1000 $B/bootloader.bin 0x8000 $B/partitions.bin 0xe000 "$BOOT_APP0" 0x10000 $B/firmware.bin
+          cat > _site/manifest.json <<EOF
+          {
+            "name": "JMS CNC Battery Unlock",
+            "version": "$VERSION",
+            "new_install_prompt_erase": true,
+            "builds": [
+              { "chipFamily": "ESP32",
+                "parts": [ { "path": "firmware/jmscnc-battery-unlock.bin", "offset": 0 } ] }
+            ]
+          }
+          EOF
+          cat _site/manifest.json
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Attach the image to the release
+        if: github.ref_type == 'tag'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: _site/firmware/jmscnc-battery-unlock.bin
+          prerelease: ${{ startsWith(github.ref_name, 'v0.') }}
+
+  deploy:
+    needs: build
+    if: github.ref_type == 'branch'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
